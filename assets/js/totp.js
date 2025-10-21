@@ -21,7 +21,7 @@ function base32Decode(base32) {
     const bytes = [];
     for (let i = 0; i < bits.length; i += 8) {
         if (i + 8 <= bits.length) {
-            bytes.push(parseInt(bits.substr(i, 8), 2));
+            bytes.push(parseInt(bits.substring(i, i + 8), 2));
         }
     }
     

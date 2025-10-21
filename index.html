@@ -2,7 +2,8 @@
 <html lang="th">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
         <!-- Primary Meta Tags -->
         <title>OTPGen.online - ฟรี! สร้างรหัส 2FA Code Generator TOTP
@@ -16,6 +17,12 @@
         <meta name="robots" content="index, follow">
         <meta name="language" content="Thai">
         <meta name="author" content="OTPGen.online">
+        <meta name="theme-color" content="#1877f2">
+        <meta name="format-detection" content="telephone=no">
+
+        <!-- Security Headers -->
+        <meta http-equiv="X-Content-Type-Options" content="nosniff">
+        <meta name="referrer" content="strict-origin-when-cross-origin">
 
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
@@ -92,7 +99,7 @@
         </div>
 
         <!-- Language Toggle -->
-        <div class="language-toggle" onclick="toggleLanguage()">
+        <div class="language-toggle" id="languageToggle">
             <span id="langToggle">🇺🇸 EN</span>
         </div>
 
@@ -155,8 +162,7 @@
                     rows="4"></textarea>
             </div>
 
-            <button class="btn btn-primary" onclick="generateCode()"
-                id="generateBtn">
+            <button class="btn btn-primary" id="generateBtn">
                 🚀 สร้างรหัส 2FA ทันที
             </button>
 
@@ -174,12 +180,10 @@
                             <div class="progress-fill" id="progressFill"></div>
                         </div>
                     </div>
-                    <button class="btn btn-secondary" onclick="copyCode()"
-                        id="copyBtn">
+                    <button class="btn btn-secondary" id="copyBtn">
                         📋 คัดลอกรหัส
                     </button>
-                    <button class="btn btn-primary" onclick="refreshCode()"
-                        id="refreshBtn">
+                    <button class="btn btn-primary" id="refreshBtn">
                         🔄 สร้างใหม่
                     </button>
 

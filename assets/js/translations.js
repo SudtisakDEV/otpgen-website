@@ -61,6 +61,7 @@ const translations = {
         msgRefreshError: 'เกิดข้อผิดพลาดในการรีเฟรช Code',
         msgNoCode: 'ยังไม่มี Code ให้ Copy',
         msgCodeCopied: 'คัดลอก Code สำเร็จ!',
+        msgCopyFailed: 'ไม่สามารถคัดลอก Code ได้',
         
         // Placeholder
         placeholder: 'ใส่ Secret Key ที่ได้จาก Facebook, Instagram, Google เช่น: S2WO ZCCB WI3B F47G WCAD IBRW DXUH RWOO'
@@ -124,6 +125,7 @@ const translations = {
         msgRefreshError: 'Error refreshing code',
         msgNoCode: 'No code to copy',
         msgCodeCopied: 'Code copied successfully!',
+        msgCopyFailed: 'Failed to copy code',
         
         // Placeholder
         placeholder: 'Enter Secret Key from Facebook, Instagram, Google e.g: S2WO ZCCB WI3B F47G WCAD IBRW DXUH RWOO'
@@ -134,7 +136,14 @@ const translations = {
 function toggleLanguage() {
     currentLanguage = currentLanguage === 'th' ? 'en' : 'th';
     updateLanguage();
-    
+
+    // Save to localStorage
+    try {
+        localStorage.setItem('preferredLanguage', currentLanguage);
+    } catch (error) {
+        console.warn('Could not save language preference:', error);
+    }
+
     // Update URL without reload
     const url = new URL(window.location);
     if (currentLanguage === 'en') {
@@ -187,17 +196,35 @@ function getMessage(key) {
     return translations[currentLanguage][key] || key;
 }
 
-// Initialize language from URL or default
+// Initialize language from URL, localStorage, or default
 function initializeLanguage() {
     const urlParams = new URLSearchParams(window.location.search);
     const langParam = urlParams.get('lang');
-    
-    if (langParam === 'en') {
-        currentLanguage = 'en';
+
+    // Priority: URL parameter > localStorage > default (th)
+    if (langParam === 'en' || langParam === 'th') {
+        currentLanguage = langParam;
+        // Save to localStorage
+        try {
+            localStorage.setItem('preferredLanguage', langParam);
+        } catch (error) {
+            console.warn('Could not save language preference:', error);
+        }
     } else {
-        currentLanguage = 'th';
+        // Try to load from localStorage
+        try {
+            const savedLang = localStorage.getItem('preferredLanguage');
+            if (savedLang === 'en' || savedLang === 'th') {
+                currentLanguage = savedLang;
+            } else {
+                currentLanguage = 'th'; // Default
+            }
+        } catch (error) {
+            console.warn('Could not load language preference:', error);
+            currentLanguage = 'th'; // Default
+        }
     }
-    
+
     updateLanguage();
 }
 

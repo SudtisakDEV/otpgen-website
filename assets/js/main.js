@@ -157,14 +157,17 @@ async function refreshCode() {
  */
 async function copyCode() {
     const codeElement = document.getElementById('totpCode');
-    if (!codeElement) return;
-    
+    if (!codeElement) {
+        console.error('Code element not found');
+        return;
+    }
+
     const code = codeElement.textContent;
     if (code === '------') {
         showAlert(getMessage('msgNoCode'), 'error');
         return;
     }
-    
+
     try {
         // Use modern clipboard API if available
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -175,20 +178,27 @@ async function copyCode() {
             textArea.value = code;
             textArea.style.position = 'fixed';
             textArea.style.opacity = '0';
+            textArea.setAttribute('aria-hidden', 'true');
             document.body.appendChild(textArea);
+            textArea.focus();
             textArea.select();
-            document.execCommand('copy');
+            const successful = document.execCommand('copy');
             document.body.removeChild(textArea);
+
+            if (!successful) {
+                throw new Error('Copy command failed');
+            }
         }
-        
+
         showAlert(getMessage('msgCodeCopied'));
-        
+
         // Track copy event
-        trackEvent('copy_code');
-        
+        trackEvent('copy_code', { method: navigator.clipboard ? 'modern' : 'fallback' });
+
     } catch (error) {
         console.error('Error copying code:', error);
-        showAlert('Copy failed', 'error');
+        showAlert(getMessage('msgCopyFailed') || 'Failed to copy code', 'error');
+        trackEvent('copy_code_failed', { error: error.message });
     }
 }
 
@@ -495,7 +505,7 @@ function cleanup() {
  * Initialize service worker for PWA features
  */
 function initServiceWorker() {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
         navigator.serviceWorker.register('/sw.js')
             .then(registration => {
                 console.log('ServiceWorker registered:', registration);
@@ -509,6 +519,39 @@ function initServiceWorker() {
 }
 
 /**
+ * Initialize button event listeners
+ */
+function initButtonListeners() {
+    // Generate button
+    const generateBtn = document.getElementById('generateBtn');
+    if (generateBtn) {
+        generateBtn.addEventListener('click', generateCode);
+    }
+
+    // Copy button
+    const copyBtn = document.getElementById('copyBtn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', copyCode);
+    }
+
+    // Refresh button
+    const refreshBtn = document.getElementById('refreshBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', refreshCode);
+    }
+
+    // Language toggle
+    const languageToggle = document.getElementById('languageToggle');
+    if (languageToggle) {
+        languageToggle.addEventListener('click', () => {
+            if (typeof toggleLanguage === 'function') {
+                toggleLanguage();
+            }
+        });
+    }
+}
+
+/**
  * Main initialization function
  */
 function init() {
@@ -518,6 +561,7 @@ function init() {
     }
 
     // Initialize all features
+    initButtonListeners();
     initKeyboardShortcuts();
     initFormEnhancements();
     initErrorHandling();
